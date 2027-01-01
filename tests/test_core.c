@@ -47,6 +47,15 @@ int main(void)
     for (unsigned i=0;i<32;++i) { results[i]=can_send(&f); n=8;can_receive(out,&n); }
     can_reset(123);
     for (unsigned i=0;i<32;++i) { assert(can_send(&f)==results[i]); n=8;can_receive(out,&n); }
+    /* Small seeds must not bias the first draw: at 5% loss about 50 of 1000
+       first frames should drop, not most of them. */
+    g_can_error_rate=0.05; unsigned first_drops=0;
+    f.id=CAN_ID_AIRBAG; f.dlc=1; f.data[0]=90;
+    for (unsigned seed=1; seed<=1000; ++seed) {
+        can_reset(seed);
+        if (can_send(&f)!=STATUS_OK) ++first_drops;
+    }
+    assert(first_drops>20u && first_drops<100u);
     puts("PASS core: transport bounds, capacity, priority, partial draining, fairness, 1024 payload values, deterministic faults");
     return 0;
 }
