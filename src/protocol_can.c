@@ -8,11 +8,21 @@ int g_round_robin_fallback = 0;
 static int rr_last_processed_id = -1;
 
 static uint32_t random_state = 1;
+/* Spread small seeds over 32 bits. Fed straight into xorshift32, a seed like 1
+   gives a tiny first draw, so the first frame was dropped at almost any rate. */
+static uint32_t mix_seed(uint32_t z)
+{
+    z += 0x9E3779B9u;
+    z = (z ^ (z >> 16)) * 0x85EBCA6Bu;
+    z = (z ^ (z >> 13)) * 0xC2B2AE35u;
+    return z ^ (z >> 16);
+}
 void can_reset(unsigned int seed)
 {
     can_bus_count = 0;
     rr_last_processed_id = -1;
-    random_state = seed ? seed : 1u;
+    random_state = mix_seed(seed);
+    if (random_state == 0u) random_state = 1u; /* xorshift32 must not be 0 */
 }
 static uint32_t next_random(void)
 {

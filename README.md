@@ -32,7 +32,7 @@ Lower identifiers are dequeued first. The queue holds eight classical CAN-shaped
 ./vehicle_ecu 90 50 8 0 --starve-test --round-robin
 ```
 
-`--error-rate` accepts a finite value in [0,1]. A fixed xorshift32 generator makes each seed reproducible; the default is 1 and seed 0 maps to 1. Dropped messages model loss at the software queue boundary. They do not model CAN electrical collisions, error counters, CRC or retransmission.
+`--error-rate` accepts a finite value in [0,1]. A fixed xorshift32 generator makes each seed reproducible. The seed is mixed to 32 bits first, so small seeds do not bias the first drops; the default seed is 1. Dropped messages model loss at the software queue boundary. They do not model CAN electrical collisions, error counters, CRC or retransmission.
 
 `--fault-inject` submits an invalid DLC, a valid unknown ID, an empty known-message payload and an out-of-domain payload. Tests require invalid messages to be rejected without triggering a false airbag action or damaging valid traffic.
 
